@@ -112,7 +112,7 @@ jobs:
             [[ -f "${file}" ]] || { echo "Missing APK: ${file}" >&2; exit 1; }
             cert_output="$("${apksigner}" verify --verbose --print-certs "${file}")"
             mapfile -t digests < <(printf '%s\n' "${cert_output}" \
-              | awk -F': ' '/certificate SHA-256 digest:/ {gsub(/:/, "", $2); print toupper($2)}')
+              | awk -F': ' '/certificate SHA-256 digest:/ { digest=$NF; gsub(/:/, "", digest); print toupper(digest) }')
             if [[ ${#digests[@]} -ne 1 || "${digests[0]}" != "${EXPECT}" ]]; then
               echo "Unexpected certificate for ${file}" >&2
               echo "Expected: ${EXPECT}" >&2
